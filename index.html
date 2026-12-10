@@ -65,7 +65,7 @@
         <div id="recentSessions" class="session-list">
           <div class="empty-state compact"><span class="empty-icon">⛸</span><strong>Pas encore de séance</strong><p>Ta première séance apparaîtra ici.</p></div>
         </div>
-        <p class="footnote">V0.1 · Le comptage automatique n'est pas encore validé. Cette version sert à tester les capteurs et à recueillir des données réelles.</p>
+        <p class="footnote">V0.3 · La détection automatique n'est pas encore validé. Cette version sert à tester les capteurs et à recueillir des données réelles.</p>
       </section>
 
       <section class="view" id="sessionView">
@@ -107,13 +107,26 @@
           </div>
           <div class="sensor-meter"><div id="sensorMeterFill"></div></div>
           <p class="sensor-hint" id="sensorHint">Les données apparaîtront après autorisation.</p>
+          <div style="margin-top:18px;padding-top:16px;border-top:1px solid #edf1f6">
+            <div class="panel-heading">
+              <div><p class="eyebrow">DÉTECTION AUTOMATIQUE</p><h3>Modèle de ton tour</h3></div>
+              <span class="sensor-state" id="modelState">Aucun modèle</span>
+            </div>
+            <p class="muted small" id="modelDescription" style="line-height:1.6;margin:10px 0 12px">Apprends un tour complet sur la glace. Le modèle sera conservé sur cet iPhone pour tes prochaines séances.</p>
+            <div class="controls-grid">
+              <button class="button button-soft" id="learnStartBtn">Apprendre un tour</button>
+              <button class="button button-outline" id="learnEndBtn" disabled>Terminer l'apprentissage</button>
+            </div>
+            <button class="button button-outline full-width" id="deleteModelBtn" style="margin-top:8px">Effacer le modèle appris</button>
+            <p class="sensor-hint" id="autoDetectHint">La détection automatique est expérimentale. Vérifie les premiers tours avant de te fier aux résultats.</p>
+          </div>
         </div>
 
         <div class="laps-panel">
           <div class="panel-heading"><div><p class="eyebrow">CHRONOLOGIE</p><h3>Tours enregistrés</h3></div><span class="count-badge" id="lapCountBadge">0</span></div>
-          <div id="lapList" class="lap-list"><div class="empty-state compact"><p>Appuie sur « Tour » à chaque passage sur ta ligne de départ.</p></div></div>
+          <div id="lapList" class="lap-list"><div class="empty-state compact"><p>Les tours détectés apparaîtront ici.</p></div></div>
         </div>
-        <div class="notice"><strong>À savoir :</strong> le bouton « Tour » est manuel dans cette version. Les capteurs enregistrent les mouvements pour préparer et tester un futur algorithme automatique.</div>
+        <div class="notice"><strong>À savoir :</strong> pendant l'apprentissage, touche « Apprendre un tour » juste avant de franchir ta ligne de départ, puis « Terminer l'apprentissage » au retour à cette même ligne. Ensuite, ICE TRACK essaiera de reconnaître les tours automatiquement. La détection reste expérimentale et peut manquer ou ajouter un tour.</div>
       </section>
 
       <section class="view" id="historyView">
@@ -144,6 +157,12 @@
   <script>
 const $ = (id) => document.getElementById(id);
 const DB_KEY = "iceTrack.sessions.v1";
+const MODEL_KEY = "iceTrack.lapModel.v1";
+const MODEL_VERSION = 1;
+let lapModel = loadModel();
+let learningStartIndex = null;
+let lastAutoDetectionAt = 0;
+let lastModelScore = null;
 let sessions = loadSessions();
 let current = null;
 let running = false;
@@ -157,6 +176,14 @@ let toastHandle = null;
 
 function loadSessions(){try{return JSON.parse(localStorage.getItem(DB_KEY)||"[]")}catch{return []}}
 function saveSessions(){localStorage.setItem(DB_KEY,JSON.stringify(sessions))}
+function loadModel(){try{const m=JSON.parse(localStorage.getItem(MODEL_KEY)||"null");return m&&m.version===MODEL_VERSION&&Array.isArray(m.features)&&m.features.length>=20?m:null}catch{return null}}
+function saveModel(model){lapModel=model;localStorage.setItem(MODEL_KEY,JSON.stringify(model));renderModelState()}
+function renderModelState(){
+  const state=$("modelState"),desc=$("modelDescription");
+  if(!state||!desc)return;
+  if(lapModel){state.textContent="Modèle enregistré";state.classList.add("on");desc.textContent=`Modèle conservé sur cet iPhone · ${lapModel.features.length} points de mouvement · tour appris d'environ ${fmt(lapModel.durationMs)}.`}
+  else{state.textContent="Aucun modèle";state.classList.remove("on");desc.textContent="Apprends un tour complet sur la glace. Le modèle sera conservé sur cet iPhone pour tes prochaines séances."}
+}
 function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.classList.remove("show"),2600)}
 function fmt(ms, tenths=false){if(!Number.isFinite(ms)||ms<0)return "—";const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60,ds=Math.floor((ms%1000)/100);return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}${tenths?`.${ds}`:""}`}
 function fmtDuration(ms){return fmt(ms,false)}
@@ -172,16 +199,24 @@ $("startPauseBtn").addEventListener("click",toggleRun);
 $("lapBtn").addEventListener("click",recordLap);
 $("finishBtn").addEventListener("click",finishSession);
 $("enableSensorsBtn").addEventListener("click",enableSensors);
+$("learnStartBtn").addEventListener("click",startLearning);
+$("learnEndBtn").addEventListener("click",finishLearning);
+$("deleteModelBtn").addEventListener("click",deleteModel);
 
 function startNewSession(){
   if(current&&!current.finished){showToast("Une séance est déjà ouverte.");navigate("sessionView");return}
   current={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedAt:null,endedAt:null,duration:0,laps:[],samples:[],finished:false,sensorUsed:false};
   running=false;elapsedBeforePause=0;startedAt=0;sensorSamples=[];
+  learningStartIndex=null;lastAutoDetectionAt=0;lastModelScore=null;
+  $("learnStartBtn").disabled=false;$("learnStartBtn").textContent="Apprendre un tour";
+  $("learnEndBtn").disabled=true;
+  $("autoDetectHint").textContent=lapModel?"Modèle chargé. Active les capteurs puis démarre : ICE TRACK tentera de détecter les tours.":"Aucun modèle. Effectue d'abord un apprentissage sur la glace.";
+  renderModelState();
   $("sessionDate").textContent=new Date().toLocaleDateString("fr-CA",{dateStyle:"full"});
   $("sessionTitle").textContent="Prêt à patiner ?";
   $("elapsedTime").innerHTML='00:00<span>.0</span>';
   $("liveLaps").textContent="0";$("lastLap").textContent="—";$("averageLap").textContent="—";
-  $("lapList").innerHTML='<div class="empty-state compact"><p>Appuie sur « Tour » à chaque passage sur ta ligne de départ.</p></div>';
+  $("lapList").innerHTML='<div class="empty-state compact"><p>Les tours détectés apparaîtront ici.</p></div>';
   $("lapCountBadge").textContent="0";
   $("sessionStatus").className="status-pill";$("sessionStatus").innerHTML="<i></i> En attente";
   $("liveLabel").textContent="PAS EN COURS";$("liveLabel").classList.remove("active");
@@ -208,14 +243,114 @@ function toggleRun(){
 }
 function elapsed(){return elapsedBeforePause+(running?Date.now()-startedAt:0)}
 function updateTimer(){const ms=elapsed();$("elapsedTime").innerHTML=`${fmt(ms).replace(":"," : ")}<span>.${Math.floor((ms%1000)/100)}</span>`}
-function recordLap(){
+function recordLap(source="manuel"){
   if(!current||!running)return;
   const now=elapsed(),prev=current.laps.length?current.laps[current.laps.length-1].at:0;
   const duration=now-prev;
-  if(duration<5000){showToast("Attends au moins 5 secondes avant d'enregistrer un tour.");return}
-  current.laps.push({number:current.laps.length+1,at:now,duration,recordedAt:new Date().toISOString()});
+  if(duration<5000){if(source==="manuel")showToast("Attends au moins 5 secondes avant d'enregistrer un tour.");return}
+  current.laps.push({number:current.laps.length+1,at:now,duration,recordedAt:new Date().toISOString(),source});
   renderLiveLaps();
-  showToast(`Tour ${current.laps.length} enregistré · ${fmt(duration)}`);
+  showToast(`${source==="automatique"?"Tour détecté":"Tour"} ${current.laps.length} · ${fmt(duration)}`);
+}
+function startLearning(){
+  if(!sensorActive){showToast("Active d'abord les capteurs.");return}
+  if(!running){showToast("Démarre la séance avant l'apprentissage.");return}
+  if(learningStartIndex!==null){showToast("Un apprentissage est déjà en cours.");return}
+  learningStartIndex=sensorSamples.length;
+  $("learnStartBtn").disabled=true;$("learnEndBtn").disabled=false;
+  $("autoDetectHint").textContent="Apprentissage en cours : patine un tour complet et appuie au retour exactement au même endroit.";
+  showToast("Début de l'apprentissage. Fais un tour complet.");
+}
+function finishLearning(){
+  if(learningStartIndex===null){showToast("Commence d'abord l'apprentissage.");return}
+  const captured=sensorSamples.slice(learningStartIndex);
+  learningStartIndex=null;
+  $("learnStartBtn").disabled=false;$("learnEndBtn").disabled=true;
+  const features=makeFeatureSequence(captured);
+  if(features.length<25){$("autoDetectHint").textContent="Échantillon trop court. Recommence avec un tour complet et des capteurs actifs.";showToast("Apprentissage trop court.");return}
+  const durationMs=captured.length>1?captured[captured.length-1].t-captured[0].t:0;
+  if(durationMs<8000||durationMs>180000){$("autoDetectHint").textContent="Durée inhabituelle. Recommence un tour complet (entre 8 secondes et 3 minutes).";showToast("Durée d'apprentissage invalide.");return}
+  saveModel({version:MODEL_VERSION,createdAt:new Date().toISOString(),durationMs,features});
+  $("autoDetectHint").textContent="Modèle sauvegardé sur cet iPhone. Lors des prochaines séances, ICE TRACK comparera les mouvements à ce modèle.";
+  showToast("Modèle appris et sauvegardé sur cet iPhone.");
+}
+function deleteModel(){
+  localStorage.removeItem(MODEL_KEY);lapModel=null;learningStartIndex=null;renderModelState();
+  $("autoDetectHint").textContent="Modèle effacé. Tu peux en apprendre un nouveau lors de ta prochaine séance.";
+  showToast("Modèle effacé de cet iPhone.");
+}
+function makeFeatureSequence(samples){
+  if(!samples||samples.length<20)return [];
+  const points=[];let lastT=-Infinity;
+  for(const s of samples){
+    if(s.t-lastT<180)continue;
+    lastT=s.t;
+    const acc=Math.sqrt(s.ax*s.ax+s.ay*s.ay+s.az*s.az);
+    const rot=Math.sqrt(s.alpha*s.alpha+s.beta*s.beta+s.gamma*s.gamma);
+    points.push([acc,rot]);
+  }
+  if(points.length<25)return [];
+  const out=[];
+  for(let i=0;i<points.length;i++){
+    const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)];
+    out.push([points[i][0],points[i][1],Math.abs(next[0]-prev[0])+Math.abs(next[1]-prev[1])*.08]);
+  }
+  return normalizeFeatures(out);
+}
+function normalizeFeatures(seq){
+  if(!seq.length)return [];
+  const dims=3,means=[],stds=[];
+  for(let d=0;d<dims;d++){
+    const vals=seq.map(p=>p[d]),mean=vals.reduce((a,b)=>a+b,0)/vals.length;
+    const variance=vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length;
+    means[d]=mean;stds[d]=Math.sqrt(variance)||1;
+  }
+  return seq.map(p=>p.map((v,d)=>Math.max(-3,Math.min(3,(v-means[d])/stds[d]))));
+}
+function compareSequences(template,candidate){
+  const n=template.length,m=candidate.length;
+  if(!n||!m)return Infinity;
+  const band=Math.max(8,Math.floor(Math.max(n,m)*.22));
+  let prev=new Float32Array(m+1);prev.fill(Infinity);prev[0]=0;
+  for(let i=1;i<=n;i++){
+    const cur=new Float32Array(m+1);cur.fill(Infinity);
+    const center=Math.round(i*m/n),lo=Math.max(1,center-band),hi=Math.min(m,center+band);
+    for(let j=lo;j<=hi;j++){
+      const a=template[i-1],b=candidate[j-1];
+      const cost=(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]))/3;
+      cur[j]=cost+Math.min(prev[j],cur[j-1],prev[j-1]);
+    }
+    prev=cur;
+  }
+  return prev[m]/Math.max(n,m);
+}
+function tryAutoDetect(){
+  if(!lapModel||!running||learningStartIndex!==null||sensorSamples.length<30)return;
+  const now=Date.now();if(now-lastAutoDetectionAt<1800)return;lastAutoDetectionAt=now;
+  const template=lapModel.features,expected=lapModel.durationMs;
+  const recent=sensorSamples.filter(s=>s.t>now-expected*1.35);
+  if(recent.length<25)return;
+  let best={score:Infinity,duration:0};
+  for(const factor of [.78,.88,1,1.12,1.22]){
+    const target=expected*factor;
+    const window=recent.filter(s=>s.t>=now-target);
+    if(window.length<25)continue;
+    const seq=makeFeatureSequence(window);
+    if(seq.length<25)continue;
+    const score=compareSequences(template,seq);
+    if(score<best.score)best={score,duration:target};
+  }
+  lastModelScore=best.score;
+  $("autoDetectHint").textContent=Number.isFinite(best.score)?`Recherche du motif en cours · correspondance ${Math.round(Math.max(0,1-best.score/2)*100)} % (estimation expérimentale).`:"Collecte du mouvement…";
+  // Conservative threshold and cooldown reduce duplicate detections; real-rink validation is still required.
+  if(best.score<.34){
+    const previous=current.laps.length?current.laps[current.laps.length-1].at:0;
+    const sinceLast=elapsed()-previous;
+    if(sinceLast>expected*.68){
+      recordLap("automatique");
+      lastAutoDetectionAt=now+Math.min(0,expected-1800);
+    }
+  }
 }
 function renderLiveLaps(){
   const laps=current?.laps||[];$("liveLaps").textContent=laps.length;$("lapCountBadge").textContent=laps.length;
@@ -256,6 +391,7 @@ function handleMotion(e){
   const sample={t:Date.now(),ax:num(a.x),ay:num(a.y),az:num(a.z),alpha:num(r.alpha),beta:num(r.beta),gamma:num(r.gamma)};
   if(!sensorActive)return;
   sensorSamples.push(sample);
+  if(running&&lapModel)tryAutoDetect();
   // Limite la mémoire d'une séance à environ 3 heures à 10 Hz.
   if(sensorSamples.length>110000)sensorSamples.shift();
   const now=Date.now();if(now-lastSensorUi<150)return;lastSensorUi=now;
@@ -311,6 +447,7 @@ function renderRecords(){
   $("recordLaps").textContent=laps;$("recordTime").textContent=Math.round(time/60000)+" min";
 }
 renderHome();
+renderModelState();
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 
   </script>
