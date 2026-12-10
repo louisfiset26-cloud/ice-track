@@ -14,6 +14,8 @@
 @media(max-width:650px){.topbar{height:65px;padding:0 19px}.connection-label{font-size:9px}main{padding:22px 17px 20px}.hero{padding:27px 23px;min-height:290px}.hero-art{position:absolute;right:-50px;bottom:-15px;width:57%;opacity:.45}.hero-copy{max-width:100%}.hero h1{font-size:38px}.hero-text{max-width:270px;font-size:12px}.stats-grid{gap:8px}.stat-card{padding:13px 12px;min-height:115px}.stat-card strong{font-size:22px}.stat-label{font-size:10px}.stat-card small{font-size:9px}.section-heading h2{font-size:19px}.sensor-panel,.laps-panel{padding:15px}.sensor-readings{grid-template-columns:repeat(2,1fr)}.bottom-nav{padding-left:15%;padding-right:15%}.main-time{font-size:57px}.timer-card{padding:20px}.live-stats strong{font-size:15px}.live-stats div+div{padding-left:10px}.controls-grid .button{padding:12px 8px;font-size:12px}.page-heading h1{font-size:30px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
+.session-main{min-width:0}.mini-export{margin-top:8px;border:0;background:#edf4ff;color:#245bd0;padding:7px 9px;border-radius:8px;font:700 10px "DM Sans",sans-serif;cursor:pointer}.mini-export:active{transform:scale(.98)}
+
   </style>
   <title>ICE TRACK</title>
 </head>
@@ -273,8 +275,31 @@ function renderHome(){
 function sessionCard(s){
   const date=s.startedAt?dateLabel(s.startedAt):dateLabel(s.endedAt);
   const avg=s.laps?.length?fmt(average(s.laps)):"—";
-  return `<article class="session-card"><div><strong>${date}</strong><small>${s.laps?.length||0} tour(s) · Durée ${fmt(s.duration||0)}</small></div><div class="session-result">${avg}<small>moyenne / tour</small></div></article>`;
+  const exportButton=(s.samples?.length||0)>0?`<button class="mini-export" data-export-session="${s.id}">Exporter les données</button>`:"";
+  return `<article class="session-card"><div class="session-main"><strong>${date}</strong><small>${s.laps?.length||0} tour(s) · Durée ${fmt(s.duration||0)} · ${(s.samples||[]).length} mesures</small>${exportButton}</div><div class="session-result">${avg}<small>moyenne / tour</small></div></article>`;
 }
+function csvCell(value){const v=String(value??"");return '"'+v.replace(/"/g,'""')+'"'}
+function exportSession(sessionId){
+  const s=sessions.find(item=>item.id===sessionId);
+  if(!s){showToast("Séance introuvable.");return}
+  if(!s.samples?.length){showToast("Aucune donnée de capteur dans cette séance.");return}
+  const rows=[["type_evenement","horodatage_iso","temps_ecoule_ms","tour","duree_tour_ms","acceleration_x","acceleration_y","acceleration_z","rotation_alpha","rotation_beta","rotation_gamma"]];
+  const startMs=s.startedAt?new Date(s.startedAt).getTime():0;
+  for(const sample of s.samples){
+    rows.push(["capteur",new Date(sample.t).toISOString(),startMs?sample.t-startMs:"", "", "", sample.ax,sample.ay,sample.az,sample.alpha,sample.beta,sample.gamma]);
+  }
+  for(const lap of (s.laps||[])){
+    const stamp=lap.recordedAt||new Date(startMs+lap.at).toISOString();
+    rows.push(["passage_tour",stamp,lap.at,lap.number,lap.duration,"","","","","",""]);
+  }
+  const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  const date=(s.startedAt||s.endedAt||new Date().toISOString()).slice(0,10);
+  a.href=url;a.download=`ice-track-donnees-${date}.csv`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  showToast("Export CSV téléchargé.");
+}
+document.addEventListener("click",event=>{const btn=event.target.closest("[data-export-session]");if(btn)exportSession(btn.dataset.exportSession)});
 function renderHistory(){
   $("historyList").innerHTML=sessions.length?sessions.map(sessionCard).join(""):'<div class="empty-state"><span class="empty-icon">📈</span><strong>Aucune séance sauvegardée</strong><p>Termine une séance pour la retrouver ici.</p></div>';
 }
