@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f8fc">
+  <meta name="description" content="ICE TRACK — suivi de séances de patinage et chronométrage des tours.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#14243b;--muted:#728096;--blue:#2463eb;--blue-dark:#1749bd;--ice:#f3f7fc;--line:#e3eaf3;--white:#fff;--green:#19a779;--shadow:0 14px 40px rgba(28,55,94,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--ice);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}.app-shell{max-width:1040px;min-height:100vh;margin:auto;background:#f8faff;padding-bottom:90px}.topbar{height:76px;padding:0 5.5%;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}.brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:var(--ink)}.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#3678ff,#1649c9);display:grid;place-items:center;color:white;font-weight:800;letter-spacing:-1px;box-shadow:0 7px 15px #2463eb40}.brand strong{display:block;font:800 15px Manrope,sans-serif;letter-spacing:1.3px}.brand small{display:block;color:#91a0b5;font-size:8px;letter-spacing:1.5px;margin-top:2px}.top-actions{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}.connection-dot{width:8px;height:8px;border-radius:50%;background:#c3ccd8}.connection-dot.on{background:var(--green);box-shadow:0 0 0 4px #19a77918}main{padding:34px 5.5% 24px}.view{display:none}.view.active{display:block}.hero{background:linear-gradient(115deg,#fff 0%,#f2f7ff 100%);border:1px solid #e5edf8;border-radius:27px;min-height:300px;padding:36px 4.5%;display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative;box-shadow:var(--shadow)}.hero-copy{max-width:440px;position:relative;z-index:1}.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:800;color:#7c91ad;margin:0 0 9px}.hero h1,.page-heading h1{font:800 clamp(32px,5vw,49px)/1.05 Manrope,sans-serif;letter-spacing:-2px;margin:0;color:var(--ink)}.hero h1 span{color:var(--blue)}.muted{color:var(--muted)}.hero-text{font-size:14px;line-height:1.7;max-width:350px;margin:16px 0 23px}.hero-art{width:42%;max-width:350px;min-width:230px;aspect-ratio:1.2;position:relative;display:grid;place-items:center}.ice-oval{width:92%;height:68%;border:14px solid #d8e8ff;border-radius:50%;transform:rotate(-17deg);box-shadow:inset 0 0 0 2px #fff,0 15px 35px #7ba8e41a;position:relative}.oval-inner{position:absolute;inset:13%;border:2px dashed #8bb5f5;border-radius:50%}.oval-dot{position:absolute;width:17px;height:17px;background:var(--blue);border:4px solid white;border-radius:50%;top:4%;right:15%;box-shadow:0 0 0 7px #2463eb20}.art-caption{position:absolute;bottom:2%;font-size:9px;letter-spacing:2px;color:#9aabc1;font-weight:800}.button{border:0;border-radius:13px;padding:13px 18px;font:700 13px "DM Sans",sans-serif;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:8px}.button:active{transform:scale(.98)}.button:disabled{opacity:.42;cursor:not-allowed}.button-primary{background:var(--blue);color:white;box-shadow:0 8px 18px #2463eb30}.button-primary:hover{background:var(--blue-dark)}.button-large{min-height:49px;padding:14px 21px}.button-icon{font-size:19px}.button-outline{background:white;border:1px solid #d7e2f0;color:var(--ink)}.button-soft{background:#edf4ff;color:#225bd0}.button-danger-outline{border:1px solid #f1d6d6;background:white;color:#c34e4e}.full-width{width:100%}.section-heading{display:flex;justify-content:space-between;align-items:end;margin:35px 0 15px}.section-heading h2{font:750 21px Manrope,sans-serif;margin:0;letter-spacing:-.6px}.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.stat-card{background:white;border:1px solid var(--line);border-radius:17px;padding:18px 19px;box-shadow:0 5px 18px #1c375e05;min-height:130px}.stat-icon{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#edf4ff;color:var(--blue);font-size:17px;margin-bottom:13px}.stat-label{display:block;color:#8190a4;font-size:11px;font-weight:600}.stat-card strong{display:block;font:800 27px Manrope,sans-serif;letter-spacing:-1px;margin:4px 0 0}.stat-card small{font-size:10px;color:#9aa7b8}.recent-heading{margin-top:35px}.text-button{border:0;background:none;color:var(--blue);font-weight:700;font-size:12px;cursor:pointer}.session-list{display:grid;gap:10px}.session-card{background:white;border:1px solid var(--line);border-radius:15px;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:12px}.session-card strong{font-size:13px}.session-card small{display:block;color:#8a98aa;font-size:10px;margin-top:5px}.session-card .session-result{text-align:right;font-weight:800;font-size:17px}.session-card .session-result small{font-weight:500}.footnote{font-size:10px;line-height:1.6;color:#9aa7b8;margin:24px 2px}.page-heading{display:flex;align-items:center;gap:14px;margin:5px 0 20px}.page-heading h1{font-size:34px}.back-button{border:1px solid var(--line);background:white;width:40px;height:40px;border-radius:12px;font-size:22px;color:var(--ink);cursor:pointer}.session-status-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.status-pill{display:inline-flex;align-items:center;gap:7px;border-radius:20px;background:#edf1f6;color:#708096;padding:7px 11px;font-size:10px;font-weight:700}.status-pill i{width:6px;height:6px;border-radius:50%;background:#9aa8b9}.status-pill.running{background:#e7f8f1;color:#16865f}.status-pill.running i{background:#19a779}.small{font-size:11px}.timer-card{background:linear-gradient(140deg,#1d3557,#142945);color:white;border-radius:23px;padding:23px 25px;margin-bottom:15px;box-shadow:0 15px 30px #14294525}.timer-top{display:flex;justify-content:space-between;align-items:center}.timer-top .eyebrow{color:#9eb4d0}.live-label{font-size:9px;letter-spacing:1.4px;color:#91a7c5;font-weight:800}.live-label.active{color:#6ce0b5}.main-time{font:800 clamp(47px,10vw,72px)/1.2 Manrope,sans-serif;letter-spacing:-3px;margin:15px 0 18px;font-variant-numeric:tabular-nums}.main-time span{font-size:.45em;color:#8ca4c4;letter-spacing:-1px}.timer-divider{height:1px;background:#ffffff20}.live-stats{display:grid;grid-template-columns:repeat(3,1fr);padding-top:17px;gap:10px}.live-stats div+div{border-left:1px solid #ffffff20;padding-left:17px}.live-stats span{display:block;font-size:10px;color:#9db0c9;margin-bottom:6px}.live-stats strong{font:700 17px Manrope,sans-serif;font-variant-numeric:tabular-nums}.controls-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;margin-bottom:10px}.controls-grid .button{width:100%}.sensor-panel,.laps-panel{background:white;border:1px solid var(--line);border-radius:19px;padding:19px;margin-top:17px}.panel-heading{display:flex;align-items:center;justify-content:space-between}.panel-heading h3{font:750 17px Manrope,sans-serif;margin:0}.panel-heading .eyebrow{margin-bottom:5px}.sensor-state{font-size:10px;font-weight:700;color:#9aa7b8;background:#f2f5f9;padding:7px 10px;border-radius:20px}.sensor-state.on{background:#e7f8f1;color:#16865f}.sensor-panel>p.muted{line-height:1.6;margin:12px 0}.sensor-readings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}.sensor-readings div{background:#f5f8fc;border-radius:10px;padding:10px 8px}.sensor-readings span{display:block;font-size:9px;color:#8998ad;margin-bottom:5px}.sensor-readings strong{font-size:12px;font-variant-numeric:tabular-nums}.sensor-meter{height:5px;background:#edf1f6;border-radius:9px;margin-top:15px;overflow:hidden}.sensor-meter div{height:100%;width:0;background:linear-gradient(90deg,#4b8bff,#19b987);border-radius:9px;transition:width .15s}.sensor-hint{font-size:10px;color:#8796aa;margin:8px 0 0}.count-badge{background:#edf4ff;color:var(--blue);font-size:11px;font-weight:800;padding:6px 9px;border-radius:9px}.lap-list{margin-top:13px}.lap-row{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #eef2f7}.lap-number{width:30px;height:30px;border-radius:9px;background:#f0f5fd;color:#3b6fc8;display:grid;place-items:center;font-size:11px;font-weight:800}.lap-row strong{font-size:13px}.lap-row small{display:block;color:#94a1b2;font-size:10px;margin-top:3px}.lap-time{font:700 14px Manrope,sans-serif;font-variant-numeric:tabular-nums}.notice{margin-top:15px;padding:13px 15px;border-radius:12px;background:#fff8e9;border:1px solid #f4e8c8;color:#8c7440;font-size:10px;line-height:1.6}.empty-state{background:white;border:1px dashed #dce5f0;border-radius:16px;padding:35px 20px;text-align:center;color:#8291a5}.empty-state.compact{padding:20px}.empty-state strong{display:block;color:var(--ink);font-size:13px;margin:7px 0}.empty-state p{font-size:11px;margin:5px 0}.empty-icon{font-size:25px}.record-hero{background:linear-gradient(130deg,#eaf2ff,#f7faff);border:1px solid #dce9fc;border-radius:22px;padding:27px;text-align:center;margin-bottom:14px}.record-hero span{display:block;color:#7690b4;font-size:10px;font-weight:800;letter-spacing:1.7px}.record-hero strong{display:block;font:800 50px Manrope,sans-serif;color:var(--blue);margin:8px 0}.record-hero small{color:#8293aa;font-size:11px}.record-grid{grid-template-columns:repeat(2,1fr)}.bottom-nav{position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,1040px);height:75px;padding:8px 12%;display:flex;justify-content:space-around;align-items:center;background:rgba(255,255,255,.94);border-top:1px solid var(--line);backdrop-filter:blur(18px);padding-bottom:max(8px,env(safe-area-inset-bottom))}.nav-item{border:0;background:none;color:#9aa7b8;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:65px;cursor:pointer}.nav-item span{font-size:22px;line-height:1.2}.nav-item small{font-size:9px;font-weight:700}.nav-item.active{color:var(--blue)}.toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,15px);background:#172b47;color:white;padding:11px 16px;border-radius:12px;font-size:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:650px){.topbar{height:65px;padding:0 19px}.connection-label{font-size:9px}main{padding:22px 17px 20px}.hero{padding:27px 23px;min-height:290px}.hero-art{position:absolute;right:-50px;bottom:-15px;width:57%;opacity:.45}.hero-copy{max-width:100%}.hero h1{font-size:38px}.hero-text{max-width:270px;font-size:12px}.stats-grid{gap:8px}.stat-card{padding:13px 12px;min-height:115px}.stat-card strong{font-size:22px}.stat-label{font-size:10px}.stat-card small{font-size:9px}.section-heading h2{font-size:19px}.sensor-panel,.laps-panel{padding:15px}.sensor-readings{grid-template-columns:repeat(2,1fr)}.bottom-nav{padding-left:15%;padding-right:15%}.main-time{font-size:57px}.timer-card{padding:20px}.live-stats strong{font-size:15px}.live-stats div+div{padding-left:10px}.controls-grid .button{padding:12px 8px;font-size:12px}.page-heading h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+  </style>
+  <title>ICE TRACK</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="ICE TRACK accueil">
+        <span class="brand-mark">IT</span>
+        <span><strong>ICE TRACK</strong><small>TON SUIVI DE PATINAGE</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="connection-dot" id="sensorDot"></span>
+        <span class="connection-label" id="sensorLabel">Capteurs non activés</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" id="homeView">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">SUIVI DE PERFORMANCE</p>
+            <h1>Chaque tour<br><span>compte.</span></h1>
+            <p class="muted hero-text">Enregistre tes séances, mesure tes temps et suis ta progression sur la glace.</p>
+            <button class="button button-primary button-large" id="newSessionBtn">
+              <span class="button-icon">＋</span> Nouvelle séance
+            </button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="ice-oval"><div class="oval-inner"></div><span class="oval-dot"></span></div>
+            <div class="art-caption">GLISSE. MESURE. PROGRESSE.</div>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><p class="eyebrow">TON ACTIVITÉ</p><h2>En un coup d'œil</h2></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon">↻</span><span class="stat-label">Séances</span><strong id="homeSessions">0</strong><small>au total</small></article>
+          <article class="stat-card"><span class="stat-icon">🏁</span><span class="stat-label">Tours</span><strong id="homeLaps">0</strong><small>enregistrés</small></article>
+          <article class="stat-card"><span class="stat-icon">⏱</span><span class="stat-label">Meilleur tour</span><strong id="homeBest">—</strong><small>record personnel</small></article>
+        </div>
+
+        <div class="section-heading recent-heading">
+          <div><p class="eyebrow">REPRISE</p><h2>Dernières séances</h2></div>
+          <button class="text-button" data-view="historyView">Tout voir <span>→</span></button>
+        </div>
+        <div id="recentSessions" class="session-list">
+          <div class="empty-state compact"><span class="empty-icon">⛸</span><strong>Pas encore de séance</strong><p>Ta première séance apparaîtra ici.</p></div>
+        </div>
+        <p class="footnote">V0.1 · Le comptage automatique n'est pas encore validé. Cette version sert à tester les capteurs et à recueillir des données réelles.</p>
+      </section>
+
+      <section class="view" id="sessionView">
+        <div class="page-heading">
+          <button class="back-button" id="backHomeBtn" aria-label="Retour">←</button>
+          <div><p class="eyebrow">NOUVELLE SÉANCE</p><h1 id="sessionTitle">Prêt à patiner ?</h1></div>
+        </div>
+        <div class="session-status-row">
+          <span class="status-pill" id="sessionStatus"><i></i> En attente</span>
+          <span class="muted small" id="sessionDate"></span>
+        </div>
+
+        <div class="timer-card">
+          <div class="timer-top"><span class="eyebrow">TEMPS ÉCOULÉ</span><span class="live-label" id="liveLabel">PAS EN COURS</span></div>
+          <div class="main-time" id="elapsedTime">00:00<span>.0</span></div>
+          <div class="timer-divider"></div>
+          <div class="live-stats">
+            <div><span>Tours</span><strong id="liveLaps">0</strong></div>
+            <div><span>Dernier tour</span><strong id="lastLap">—</strong></div>
+            <div><span>Moyenne</span><strong id="averageLap">—</strong></div>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <button class="button button-primary button-large" id="startPauseBtn">Démarrer</button>
+          <button class="button button-outline button-large" id="lapBtn" disabled>＋ Tour</button>
+        </div>
+        <button class="button button-danger-outline full-width" id="finishBtn" disabled>Terminer la séance</button>
+
+        <div class="sensor-panel">
+          <div class="panel-heading"><div><p class="eyebrow">DIAGNOSTIC</p><h3>Capteurs de l'iPhone</h3></div><span class="sensor-state" id="sensorState">Inactifs</span></div>
+          <p class="muted small">Active les capteurs avant de commencer. Garde cette page ouverte et ton iPhone dans la même poche pendant toute la séance.</p>
+          <button class="button button-soft full-width" id="enableSensorsBtn">Activer les capteurs</button>
+          <div class="sensor-readings">
+            <div><span>Accélération X</span><strong id="accX">—</strong></div>
+            <div><span>Accélération Y</span><strong id="accY">—</strong></div>
+            <div><span>Accélération Z</span><strong id="accZ">—</strong></div>
+            <div><span>Rotation</span><strong id="rotation">—</strong></div>
+          </div>
+          <div class="sensor-meter"><div id="sensorMeterFill"></div></div>
+          <p class="sensor-hint" id="sensorHint">Les données apparaîtront après autorisation.</p>
+        </div>
+
+        <div class="laps-panel">
+          <div class="panel-heading"><div><p class="eyebrow">CHRONOLOGIE</p><h3>Tours enregistrés</h3></div><span class="count-badge" id="lapCountBadge">0</span></div>
+          <div id="lapList" class="lap-list"><div class="empty-state compact"><p>Appuie sur « Tour » à chaque passage sur ta ligne de départ.</p></div></div>
+        </div>
+        <div class="notice"><strong>À savoir :</strong> le bouton « Tour » est manuel dans cette version. Les capteurs enregistrent les mouvements pour préparer et tester un futur algorithme automatique.</div>
+      </section>
+
+      <section class="view" id="historyView">
+        <div class="page-heading"><div><p class="eyebrow">TES DONNÉES</p><h1>Historique</h1></div></div>
+        <div id="historyList" class="session-list">
+          <div class="empty-state"><span class="empty-icon">📈</span><strong>Aucune séance sauvegardée</strong><p>Termine une séance pour la retrouver ici.</p></div>
+        </div>
+      </section>
+
+      <section class="view" id="recordsView">
+        <div class="page-heading"><div><p class="eyebrow">TES PERFORMANCES</p><h1>Records</h1></div></div>
+        <div class="record-hero"><span>MEILLEUR TOUR</span><strong id="recordBest">—</strong><small id="recordDate">Ton record apparaîtra ici.</small></div>
+        <div class="stats-grid record-grid">
+          <article class="stat-card"><span class="stat-label">Tours cumulés</span><strong id="recordLaps">0</strong></article>
+          <article class="stat-card"><span class="stat-label">Temps sur glace</span><strong id="recordTime">0 min</strong></article>
+        </div>
+        <div class="notice">Les records sont calculés à partir des tours chronométrés manuellement et sauvegardés sur cet appareil.</div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-item active" data-view="homeView"><span>⌂</span><small>Accueil</small></button>
+      <button class="nav-item" data-view="historyView"><span>◷</span><small>Historique</small></button>
+      <button class="nav-item" data-view="recordsView"><span>♜</span><small>Records</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+const $ = (id) => document.getElementById(id);
+const DB_KEY = "iceTrack.sessions.v1";
+let sessions = loadSessions();
+let current = null;
+let running = false;
+let startedAt = 0;
+let elapsedBeforePause = 0;
+let timerHandle = null;
+let sensorActive = false;
+let sensorSamples = [];
+let lastSensorUi = 0;
+let toastHandle = null;
+
+function loadSessions(){try{return JSON.parse(localStorage.getItem(DB_KEY)||"[]")}catch{return []}}
+function saveSessions(){localStorage.setItem(DB_KEY,JSON.stringify(sessions))}
+function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastHandle);toastHandle=setTimeout(()=>el.classList.remove("show"),2600)}
+function fmt(ms, tenths=false){if(!Number.isFinite(ms)||ms<0)return "—";const t=Math.floor(ms/1000),m=Math.floor(t/60),s=t%60,ds=Math.floor((ms%1000)/100);return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}${tenths?`.${ds}`:""}`}
+function fmtDuration(ms){return fmt(ms,false)}
+function totalLapTime(laps){return laps.reduce((n,l)=>n+l.duration,0)}
+function average(laps){return laps.length?totalLapTime(laps)/laps.length:null}
+function bestLap(all){const laps=all.flatMap(s=>s.laps||[]);return laps.length?Math.min(...laps.map(l=>l.duration)):null}
+function dateLabel(iso){return new Date(iso).toLocaleString("fr-CA",{dateStyle:"medium",timeStyle:"short"})}
+function navigate(viewId){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===viewId));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===viewId));window.scrollTo({top:0,behavior:"smooth"});if(viewId==="historyView")renderHistory();if(viewId==="recordsView")renderRecords();if(viewId==="homeView")renderHome()}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
+$("newSessionBtn").addEventListener("click",startNewSession);
+$("backHomeBtn").addEventListener("click",()=>{if(current&&!current.finished){showToast("Termine ou reprends ta séance avant de quitter.");return}navigate("homeView")});
+$("startPauseBtn").addEventListener("click",toggleRun);
+$("lapBtn").addEventListener("click",recordLap);
+$("finishBtn").addEventListener("click",finishSession);
+$("enableSensorsBtn").addEventListener("click",enableSensors);
+
+function startNewSession(){
+  if(current&&!current.finished){showToast("Une séance est déjà ouverte.");navigate("sessionView");return}
+  current={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),startedAt:null,endedAt:null,duration:0,laps:[],samples:[],finished:false,sensorUsed:false};
+  running=false;elapsedBeforePause=0;startedAt=0;sensorSamples=[];
+  $("sessionDate").textContent=new Date().toLocaleDateString("fr-CA",{dateStyle:"full"});
+  $("sessionTitle").textContent="Prêt à patiner ?";
+  $("elapsedTime").innerHTML='00:00<span>.0</span>';
+  $("liveLaps").textContent="0";$("lastLap").textContent="—";$("averageLap").textContent="—";
+  $("lapList").innerHTML='<div class="empty-state compact"><p>Appuie sur « Tour » à chaque passage sur ta ligne de départ.</p></div>';
+  $("lapCountBadge").textContent="0";
+  $("sessionStatus").className="status-pill";$("sessionStatus").innerHTML="<i></i> En attente";
+  $("liveLabel").textContent="PAS EN COURS";$("liveLabel").classList.remove("active");
+  $("startPauseBtn").textContent="Démarrer";$("lapBtn").disabled=true;$("finishBtn").disabled=true;
+  navigate("sessionView");
+}
+function toggleRun(){
+  if(!current||current.finished)return;
+  if(!running){
+    if(!current.startedAt)current.startedAt=new Date().toISOString();
+    startedAt=Date.now();running=true;
+    $("startPauseBtn").textContent="Pause";
+    $("lapBtn").disabled=false;$("finishBtn").disabled=false;
+    $("sessionStatus").className="status-pill running";$("sessionStatus").innerHTML="<i></i> Séance en cours";
+    $("liveLabel").textContent="EN COURS";$("liveLabel").classList.add("active");
+    timerHandle=setInterval(updateTimer,100);
+  }else{
+    elapsedBeforePause+=Date.now()-startedAt;running=false;clearInterval(timerHandle);
+    $("startPauseBtn").textContent="Reprendre";
+    $("sessionStatus").className="status-pill";$("sessionStatus").innerHTML="<i></i> En pause";
+    $("liveLabel").textContent="EN PAUSE";$("liveLabel").classList.remove("active");
+  }
+  updateTimer();
+}
+function elapsed(){return elapsedBeforePause+(running?Date.now()-startedAt:0)}
+function updateTimer(){const ms=elapsed();$("elapsedTime").innerHTML=`${fmt(ms).replace(":"," : ")}<span>.${Math.floor((ms%1000)/100)}</span>`}
+function recordLap(){
+  if(!current||!running)return;
+  const now=elapsed(),prev=current.laps.length?current.laps[current.laps.length-1].at:0;
+  const duration=now-prev;
+  if(duration<5000){showToast("Attends au moins 5 secondes avant d'enregistrer un tour.");return}
+  current.laps.push({number:current.laps.length+1,at:now,duration,recordedAt:new Date().toISOString()});
+  renderLiveLaps();
+  showToast(`Tour ${current.laps.length} enregistré · ${fmt(duration)}`);
+}
+function renderLiveLaps(){
+  const laps=current?.laps||[];$("liveLaps").textContent=laps.length;$("lapCountBadge").textContent=laps.length;
+  $("lastLap").textContent=laps.length?fmt(laps[laps.length-1].duration):"—";
+  $("averageLap").textContent=laps.length?fmt(average(laps)):"—";
+  $("lapList").innerHTML=laps.length?laps.slice().reverse().map(l=>`<div class="lap-row"><span class="lap-number">${l.number}</span><div><strong>Tour ${l.number}</strong><small>${dateLabel(l.recordedAt)}</small></div><span class="lap-time">${fmt(l.duration)}</span></div>`).join(""):'<div class="empty-state compact"><p>Aucun tour enregistré pour le moment.</p></div>';
+}
+function finishSession(){
+  if(!current||current.finished)return;
+  if(running){elapsedBeforePause+=Date.now()-startedAt;running=false;clearInterval(timerHandle)}
+  current.duration=elapsedBeforePause;current.endedAt=new Date().toISOString();current.finished=true;
+  current.samples=sensorSamples.slice();current.sensorUsed=sensorActive;
+  if(current.duration<1000&&!current.laps.length){showToast("Séance trop courte : rien n'a été sauvegardé.");current=null;navigate("homeView");return}
+  sessions.unshift(current);saveSessions();current=null;
+  $("startPauseBtn").textContent="Démarrer";$("lapBtn").disabled=true;$("finishBtn").disabled=true;
+  showToast("Séance sauvegardée sur cet iPhone.");
+  navigate("historyView");
+}
+async function enableSensors(){
+  if(!("DeviceMotionEvent" in window)){showToast("Ce navigateur ne donne pas accès aux capteurs de mouvement.");$("sensorHint").textContent="DeviceMotion n'est pas disponible dans ce navigateur.";return}
+  try{
+    if(typeof DeviceMotionEvent.requestPermission==="function"){
+      const permission=await DeviceMotionEvent.requestPermission();
+      if(permission!=="granted"){showToast("Autorisation des capteurs refusée.");return}
+    }
+    window.addEventListener("devicemotion",handleMotion,{passive:true});
+    sensorActive=true;current&&(current.sensorUsed=true);
+    $("sensorState").textContent="Actifs";$("sensorState").classList.add("on");
+    $("sensorDot").classList.add("on");$("sensorLabel").textContent="Capteurs actifs";
+    $("enableSensorsBtn").textContent="Capteurs activés";
+    $("sensorHint").textContent="Collecte active. Garde l'iPhone dans la même poche, dans la même orientation.";
+    showToast("Capteurs activés.");
+  }catch(err){console.error(err);showToast("Impossible d'activer les capteurs. Vérifie les réglages Safari et HTTPS.")}
+}
+function handleMotion(e){
+  const a=e.accelerationIncludingGravity||e.acceleration||{};
+  const r=e.rotationRate||{};
+  const sample={t:Date.now(),ax:num(a.x),ay:num(a.y),az:num(a.z),alpha:num(r.alpha),beta:num(r.beta),gamma:num(r.gamma)};
+  if(!sensorActive)return;
+  sensorSamples.push(sample);
+  // Limite la mémoire d'une séance à environ 3 heures à 10 Hz.
+  if(sensorSamples.length>110000)sensorSamples.shift();
+  const now=Date.now();if(now-lastSensorUi<150)return;lastSensorUi=now;
+  $("accX").textContent=sample.ax.toFixed(2);$("accY").textContent=sample.ay.toFixed(2);$("accZ").textContent=sample.az.toFixed(2);
+  const rot=Math.sqrt(sample.alpha**2+sample.beta**2+sample.gamma**2);
+  $("rotation").textContent=rot.toFixed(1)+" °/s";
+  const intensity=Math.min(100,Math.round(Math.sqrt(sample.ax**2+sample.ay**2+sample.az**2)/20*100));
+  $("sensorMeterFill").style.width=intensity+"%";
+}
+function num(v){return Number.isFinite(v)?v:0}
+function renderHome(){
+  const laps=sessions.reduce((n,s)=>n+(s.laps?.length||0),0),best=bestLap(sessions);
+  $("homeSessions").textContent=sessions.length;$("homeLaps").textContent=laps;$("homeBest").textContent=best?fmt(best):"—";
+  const recent=sessions.slice(0,3);
+  $("recentSessions").innerHTML=recent.length?recent.map(sessionCard).join(""):'<div class="empty-state compact"><span class="empty-icon">⛸</span><strong>Pas encore de séance</strong><p>Ta première séance apparaîtra ici.</p></div>';
+}
+function sessionCard(s){
+  const date=s.startedAt?dateLabel(s.startedAt):dateLabel(s.endedAt);
+  const avg=s.laps?.length?fmt(average(s.laps)):"—";
+  return `<article class="session-card"><div><strong>${date}</strong><small>${s.laps?.length||0} tour(s) · Durée ${fmt(s.duration||0)}</small></div><div class="session-result">${avg}<small>moyenne / tour</small></div></article>`;
+}
+function renderHistory(){
+  $("historyList").innerHTML=sessions.length?sessions.map(sessionCard).join(""):'<div class="empty-state"><span class="empty-icon">📈</span><strong>Aucune séance sauvegardée</strong><p>Termine une séance pour la retrouver ici.</p></div>';
+}
+function renderRecords(){
+  const best=bestLap(sessions),laps=sessions.reduce((n,s)=>n+(s.laps?.length||0),0),time=sessions.reduce((n,s)=>n+(s.duration||0),0);
+  $("recordBest").textContent=best?fmt(best):"—";
+  let bestSession=null;if(best)bestSession=sessions.find(s=>s.laps?.some(l=>l.duration===best));
+  $("recordDate").textContent=bestSession?.startedAt?dateLabel(bestSession.startedAt):"Ton record apparaîtra ici.";
+  $("recordLaps").textContent=laps;$("recordTime").textContent=Math.round(time/60000)+" min";
+}
+renderHome();
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+
+  </script>
+</body>
+</html>
